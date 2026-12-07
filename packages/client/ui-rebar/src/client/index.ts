@@ -11,6 +11,7 @@ import type {} from '@deepseek-ai/dsh-client-ui-conversation/client'
 import type {} from '@deepseek-ai/dsh-client-ui-renderer/client'
 import { AutoWebChip } from './AutoWebChip.tsx'
 import { GateChip } from './GateChip.tsx'
+import { RebarTools } from './RebarTools.tsx'
 import { RebarTraceBody } from './RebarTraceBody.tsx'
 import { MermaidFence } from './MermaidFence.tsx'
 
@@ -47,4 +48,11 @@ export function apply(ctx: ClientContext): void {
     id: '@deepseek-ai/dsh-client-ui-rebar/autoweb',
     order: 10,
   } as never, AutoWebChip as never)), 'ui-rebar: auto-web switch')
+  ctx.effect(() => (ctx.slots as unknown as {
+    inject: (name: string, register: () => unknown) => () => void
+  }).inject('conversation.input.left', () => ctx.slots.register({
+    name: 'conversation.input.left',
+    id: '@deepseek-ai/dsh-client-ui-rebar/tools',
+    order: 20,
+  } as never, RebarTools as never)), 'ui-rebar: tool picker')
 }

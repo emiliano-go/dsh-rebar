@@ -1,0 +1,116 @@
+/**
+ * The organ's whole toolset, reachable from the composer.
+ *
+ * Fifteen tools ship in `tools_registry.json`, and nothing in the chat surface
+ * says so: a capability the reader cannot see is one they never reach for. This
+ * puts the shipped list one click away, grouped by the work it clusters into,
+ * each row carrying a request the organ already routes and the fields it keeps.
+ *
+ * Picking a row fills the editor and stops there. It does not submit: a menu
+ * that writes a shopping item into someone's list because they were browsing is
+ * a menu nobody opens twice.
+ */
+import { useCallback, useEffect, useRef, useState } from 'react'
+import type { PropsRuntime } from '@deepseek-ai/dsh-client-ui-slots/client'
+// Type-only: pulls the ui-conversation SlotMap merge for the input.left seat
+// and the `inputActions` it shares.
+import type {} from '@deepseek-ai/dsh-client-ui-conversation/client'
+import { TOOL_COUNT, TOOL_GROUPS } from './tools.ts'
+import css from './RebarTools.module.css'
+
+/** Full props of the composer tool picker. */
+export type RebarToolsProps = PropsRuntime<'conversation.input.left'>
+
+/**
+ * Offer every shipped tool, one click from the editor.
+ * @param props - the session's stable input actions.
+ * @returns the tools chip and its panel.
+ */
+export function RebarTools({ inputActions }: RebarToolsProps) {
+  const [open, setOpen] = useState(false)
+  const [spot, setSpot] = useState<{ left: number; bottom: number } | null>(null)
+  const box = useRef<HTMLDivElement | null>(null)
+
+  // The panel is fixed to the viewport and measured from the chip, because the
+  // composer row scrolls and would otherwise cut the bottom of it off.
+  useEffect(() => {
+    if (!open || box.current === null) return
+    const rect = box.current.getBoundingClientRect()
+    setSpot({
+      left: Math.max(8, rect.left),
+      bottom: window.innerHeight - rect.top + 8,
+    })
+  }, [open])
+
+  // A panel that opens over the transcript has to close the two ways people
+  // expect, or it becomes a thing in the way of the message underneath it.
+  useEffect(() => {
+    if (!open) return undefined
+    const onDown = (event: MouseEvent): void => {
+      if (box.current === null) return
+      if (event.target instanceof Node && !box.current.contains(event.target)) setOpen(false)
+    }
+    const onKey = (event: KeyboardEvent): void => {
+      if (event.key === 'Escape') setOpen(false)
+    }
+    document.addEventListener('mousedown', onDown)
+    document.addEventListener('keydown', onKey)
+    return () => {
+      document.removeEventListener('mousedown', onDown)
+      document.removeEventListener('keydown', onKey)
+    }
+  }, [open])
+
+  const pick = useCallback((sample: string) => {
+    setOpen(false)
+    if (inputActions === undefined) return
+    inputActions.setDraft(sample)
+  }, [inputActions])
+
+  return (
+    <div className={css.wrap} ref={box}>
+      <button
+        type="button"
+        className={open ? `${css.chip} ${css.chipOpen}` : css.chip}
+        aria-expanded={open}
+        aria-haspopup="menu"
+        aria-label={`Tools, ${TOOL_COUNT} available`}
+        title={`All ${TOOL_COUNT} things the organ can keep track of`}
+        onClick={() => { setOpen((v) => !v) }}
+      >
+        <span className={open ? `${css.dot} ${css.dotOn}` : css.dot} aria-hidden />
+        Tools
+      </button>
+      {open && spot !== null
+        ? (
+          <div
+            className={css.panel}
+            role="menu"
+            aria-label="Rebar tools"
+            style={{ left: spot.left, bottom: spot.bottom }}
+          >
+            <p className={css.hint}>Pick a request, edit it, then send.</p>
+            {TOOL_GROUPS.map((group) => (
+              <div key={group.title} className={css.group}>
+                <p className={css.groupTitle}>{group.title}</p>
+                {group.tools.map((tool) => (
+                  <button
+                    key={tool.name}
+                    type="button"
+                    role="menuitem"
+                    className={css.row}
+                    title={`${tool.name} keeps ${tool.fields.join(', ')}`}
+                    onClick={() => { pick(tool.sample) }}
+                  >
+                    <span className={css.name}>{tool.name}</span>
+                    <span className={css.sample}>{tool.sample}</span>
+                  </button>
+                ))}
+              </div>
+            ))}
+          </div>
+        )
+        : null}
+    </div>
+  )
+}
