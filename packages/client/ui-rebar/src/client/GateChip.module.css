@@ -1,0 +1,51 @@
+/* Gate buttons keep the composer's compact geometry and read as the primary
+   action of the turn, because that is exactly what they are. */
+
+.root {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.primary,
+.muted {
+  height: 28px;
+  padding: 0 11px;
+  border: none;
+  border-radius: var(--dsw-radius-sm);
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 20px;
+  cursor: pointer;
+}
+
+.primary {
+  background: var(--dsw-alias-state-business-primary);
+  color: var(--dsw-alias-text-on-business, #fff);
+}
+
+.primary:hover {
+  filter: brightness(1.06);
+}
+
+.muted {
+  background: transparent;
+  color: var(--dsw-alias-text-secondary, inherit);
+  opacity: 0.78;
+}
+
+.muted:hover {
+  background: color-mix(
+    in srgb,
+    var(--dsw-alias-state-business-tertiary),
+    var(--dsw-alias-state-business-primary) 6%
+  );
+  opacity: 1;
+}
+
+.primary:focus-visible,
+.muted:focus-visible {
+  outline: var(--dsw-focus-ring-width) solid
+    var(--dsw-focus-ring-color, var(--dsw-alias-state-business-primary));
+  outline-offset: 2px;
+}

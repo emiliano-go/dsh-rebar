@@ -1,0 +1,107 @@
+/**
+ * Gate buttons in the composer: the organ's pending change needs one bare
+ * "confirm", and asking a person to type that word to approve something they
+ * just asked for is a trap - the buttons exist in the trace already, but they
+ * render inside the reasoning body, which stays collapsed until opened. A gate
+ * nobody opens is a gate nobody presses.
+ *
+ * This reads the last few chat nodes for a ```rebar-trace fence that carries a
+ * button affordance, then offers the same two answers in the composer, where
+ * they are always in view. It owns no truth: it submits exactly the text the
+ * organ put in `send`, so a typed "confirm" and a pressed Confirm are the same
+ * request.
+ */
+import { useCallback } from 'react'
+import type { PropsRuntime } from '@deepseek-ai/dsh-client-ui-slots/client'
+// Type-only: pulls the ui-conversation SlotMap merge for the input.left seat
+// (inputActions) and the ui-chat SessionStandardProps merge (useChat).
+import type {} from '@deepseek-ai/dsh-client-ui-conversation/client'
+import type {} from '@deepseek-ai/dsh-client-ui-chat/client'
+import css from './GateChip.module.css'
+
+/** Full props of the composer gate chip. */
+export type GateChipProps = PropsRuntime<'conversation.input.left'>
+
+/** The organ's fenced trace, wherever it sits inside a node. */
+const FENCE = /```rebar-trace[^\n]*\n([\s\S]*?)```/
+
+/** How many trailing nodes to inspect: a gate is always the newest turn. */
+const WINDOW = 6
+
+/** One answer the organ offered, as it will be sent. */
+interface Gate {
+  readonly label: string
+  readonly send: string
+}
+
+/**
+ * Read the gate affordances out of one serialised chat node.
+ * @param node - a chat node, inspected as text so its shape need not be known.
+ * @returns the button affordances, or an empty list.
+ */
+function gatesOf(node: unknown): Gate[] {
+  const fence = FENCE.exec(JSON.stringify(node))
+  if (fence === null || fence[1] === undefined) return []
+  // the fence body survives serialisation with escaped newlines and quotes
+  const body = fence[1].replace(/\\n/g, '\n').replace(/\\"/g, '"').replace(/\\\\/g, '\\')
+  const start = body.indexOf('{"events"')
+  const end = body.lastIndexOf('}')
+  if (start < 0 || end <= start) return []
+  let payload: unknown
+  try {
+    payload = JSON.parse(body.slice(start, end + 1))
+  } catch {
+    return []
+  }
+  const ui = (payload as { ui?: unknown }).ui
+  if (!Array.isArray(ui)) return []
+  const gates: Gate[] = []
+  for (const item of ui) {
+    const entry = item as { kind?: unknown, label?: unknown, send?: unknown }
+    if (entry.kind !== 'button' || typeof entry.send !== 'string') continue
+    gates.push({ label: typeof entry.label === 'string' ? entry.label : entry.send, send: entry.send })
+  }
+  return gates
+}
+
+/**
+ * Offer the organ's own gate answers in the composer.
+ * @param props - the session's input actions and its chat selector.
+ * @returns the gate buttons, or null when the newest turn asks nothing.
+ */
+export function GateChip({ inputActions, useChat }: GateChipProps) {
+  const gate = useChat((snapshot) => {
+    const seen: unknown[] = []
+    for (const node of snapshot.nodes.values()) seen.push(node)
+    for (let i = seen.length - 1; i >= Math.max(0, seen.length - WINDOW); i -= 1) {
+      for (const found of gatesOf(seen[i])) return `${found.label}|${found.send}`
+    }
+    return ''
+  })
+  const press = useCallback((send: string) => {
+    if (inputActions === undefined) return
+    inputActions.setDraft(send)
+    queueMicrotask(() => { inputActions.submit() })
+  }, [inputActions])
+
+  if (gate === '') return null
+  const parts = gate.split('|')
+  const send = parts[1] ?? ''
+  const label = parts[0] ?? send
+  return (
+    <span className={css.root} data-rebar-gate>
+      <button
+        type="button"
+        className={css.primary}
+        disabled={inputActions === undefined}
+        onClick={() => { press(send) }}
+      >{label}</button>
+      <button
+        type="button"
+        className={css.muted}
+        disabled={inputActions === undefined}
+        onClick={() => { press('decline') }}
+      >Decline</button>
+    </span>
+  )
+}

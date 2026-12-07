@@ -10,6 +10,7 @@ import type {} from '@deepseek-ai/dsh-client-ui-chat/client'
 import type {} from '@deepseek-ai/dsh-client-ui-conversation/client'
 import type {} from '@deepseek-ai/dsh-client-ui-renderer/client'
 import { AutoWebChip } from './AutoWebChip.tsx'
+import { GateChip } from './GateChip.tsx'
 import { RebarTraceBody } from './RebarTraceBody.tsx'
 import { MermaidFence } from './MermaidFence.tsx'
 
@@ -32,6 +33,13 @@ export function apply(ctx: ClientContext): void {
       id: `@deepseek-ai/dsh-client-ui-rebar/${lang}`,
     } as never, MermaidFence as never)), `ui-rebar: ${lang} fence`)
   }
+  ctx.effect(() => (ctx.slots as unknown as {
+    inject: (name: string, register: () => unknown) => () => void
+  }).inject('conversation.input.left', () => ctx.slots.register({
+    name: 'conversation.input.left',
+    id: '@deepseek-ai/dsh-client-ui-rebar/gate',
+    order: 5,
+  } as never, GateChip as never)), 'ui-rebar: gate buttons')
   ctx.effect(() => (ctx.slots as unknown as {
     inject: (name: string, register: () => unknown) => () => void
   }).inject('conversation.input.left', () => ctx.slots.register({
