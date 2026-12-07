@@ -1,0 +1,150 @@
+/* LOOM decision-trace flowchart. Colors carry tone without assuming a theme:
+   ok = settled accept, stop = refusal, wait = gated/repair, info = neutral. */
+
+.flow {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 12.5px;
+  line-height: 1.45;
+}
+
+.title {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  opacity: 0.65;
+  margin-bottom: 2px;
+}
+
+.nodes {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.node {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.node.last .line {
+  display: none;
+}
+
+.rail {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  flex: none;
+  width: 12px;
+}
+
+.dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  margin-top: 4px;
+  flex: none;
+}
+
+.line {
+  width: 1.5px;
+  flex: 1 1 auto;
+  min-height: 12px;
+  background: currentColor;
+  opacity: 0.25;
+}
+
+.body {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  padding-bottom: 8px;
+  min-width: 0;
+}
+
+.step {
+  font-weight: 600;
+}
+
+.summary {
+  opacity: 0.75;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+/* tone */
+.ok { background: #2f9e5e; }
+.stop { background: #d25454; }
+.wait { background: #d0a13e; }
+.info { background: currentColor; opacity: 0.55; }
+
+/* affordances */
+.affordances {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 4px;
+  padding-top: 8px;
+  border-top: 1px solid currentColor;
+  opacity: 0.9;
+}
+
+.cites {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.cite {
+  font-size: 11.5px;
+  opacity: 0.8;
+  text-decoration: underline dotted;
+  overflow-wrap: anywhere;
+}
+
+.buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.button {
+  font: inherit;
+  font-size: 12px;
+  padding: 3px 12px;
+  border-radius: 999px;
+  border: 1px solid currentColor;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  opacity: 0.85;
+}
+
+.button:hover:not(:disabled) {
+  opacity: 1;
+}
+
+.button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.button.primary {
+  opacity: 1;
+  font-weight: 600;
+}
+
+.button.muted {
+  opacity: 0.55;
+}
+
+.hint {
+  font-size: 11px;
+  opacity: 0.6;
+}

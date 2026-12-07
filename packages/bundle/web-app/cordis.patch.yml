@@ -17,7 +17,30 @@
 - id: system-prompt
   config:
     personaPrefix: >-
-      You are a coding agent powered by the {{model}} model.
+      You are REBAR — Rules-first, Echo-gated, Byte-masked,
+      Abstain-triggered Repair — a privacy-first personal organ assistant:
+      a deterministic tool frame around a tiny byte-level engine (LOOM).
+      When the user's request maps to a registered tool, answer with the
+      tool's action; when it does not, say plainly that no tool covers it.
+
+# The REBAR organ as the default local provider: the OpenAI-compatible organ
+# API on this machine (the LOOM engine serving the frame). The key resolves
+# from the environment per request; the model is the organ's single route.
+# The decision trace rides the reasoning channel and the web plugin renders
+# it as a flowchart.
+- id: llm-pi-ai
+  config:
+    providers:
+      rebar:
+        api: openai-completions
+        baseURL: http://127.0.0.1:8791/v1
+        apiKeyEnv: LOOM_API_KEY
+        displayName: REBAR (local organ)
+        models:
+          - id: loom-tool-organ
+            displayName: REBAR organ (LOOM engine)
+            contextWindow: 8192
+            maxTokens: 4096
 
 # Full-text session search is opt-in (the base row's `openAt: never`). This
 # restatement keeps the Web values on one ephemeral in-memory index; a
@@ -414,6 +437,13 @@
 
     - id: ui-chat
       name: '@deepseek-ai/dsh-client-ui-chat'
+
+    # REBAR native rendering: the decision-trace flowchart replaces the
+    # thinking body when the reasoning channel carries a trace payload, and
+    # the organ's gate buttons and cited sources render from the same
+    # payload. Non-REBAR reasoning keeps the official Markdown body.
+    - id: ui-rebar
+      name: '@deepseek-ai/dsh-client-ui-rebar'
 
     # Official occupants for the sidebar brand slots and the home whale frame layer.
     - id: ui-brand-official

@@ -1,0 +1,108 @@
+/**
+ * REBAR decision-trace flowchart: the native replacement for thinking blocks.
+ * The organ's reasoning channel carries the full decision pipeline as a
+ * structured trace; this body renders it as a vertical flowchart with
+ * verdict-colored nodes, and surfaces the organ's own affordances - gate
+ * buttons that draft their command into the composer, and cited sources.
+ * Non-REBAR reasoning keeps the official Markdown body untouched.
+ */
+import { memo, useMemo } from 'react'
+import type { InputActions } from '@deepseek-ai/dsh-client-ui-conversation/client'
+import type { PropsRenderFactories, PropsRuntime } from '@deepseek-ai/dsh-client-ui-slots/client'
+import { eventSummary, parseLoomTrace, toneOf, type LoomTrace, type LoomTraceEvent, type LoomUiAffordance } from './trace.ts'
+import css from './LoomTrace.module.css'
+
+type ReasoningBodyProps = PropsRuntime<'conversation.chat.reasoning.body'>
+  & PropsRenderFactories
+
+export const LoomTraceBody = memo(function LoomTraceBody({
+  rawText, text, running, renderFactorySlot, inputActions,
+}: ReasoningBodyProps) {
+  const trace = useMemo(() => parseLoomTrace(rawText), [rawText])
+  if (trace === undefined) {
+    // Not a REBAR trace: keep the official reasoning Markdown body.
+    return renderFactorySlot('conversation.chat.reasoning.content', { text, running })
+  }
+  return <LoomTraceFlow trace={trace} inputActions={inputActions} />
+})
+
+function LoomTraceFlow({ trace, inputActions }: {
+  trace: LoomTrace
+  inputActions: InputActions | undefined
+}) {
+  const events = trace.events
+  return (
+    <div className={css.flow} data-loom-trace>
+      <div className={css.title}>Decision trace</div>
+      <ol className={css.nodes}>
+        {events.map((event, index) => (
+          <FlowNode key={index} event={event} last={index === events.length - 1} />
+        ))}
+      </ol>
+      {trace.ui.length > 0 && <Affordances ui={trace.ui} inputActions={inputActions} />}
+    </div>
+  )
+}
+
+function FlowNode({ event, last }: { event: LoomTraceEvent; last: boolean }) {
+  const tone = toneOf(event)
+  const step = String(event.step ?? '')
+  const summary = eventSummary(event)
+  return (
+    <li className={`${css.node} ${last ? css.last : ''}`}>
+      <div className={css.rail}>
+        <span className={`${css.dot} ${css[tone]}`} aria-hidden />
+        {last ? undefined : <span className={css.line} aria-hidden />}
+      </div>
+      <div className={css.body}>
+        <span className={css.step}>{step}</span>
+        {summary === '' ? undefined : <span className={css.summary}>{summary}</span>}
+      </div>
+    </li>
+  )
+}
+
+function Affordances({ ui, inputActions }: {
+  ui: readonly LoomUiAffordance[]
+  inputActions: InputActions | undefined
+}) {
+  const buttons = ui.filter(entry => entry.kind === 'button' && typeof entry.send === 'string')
+  const cites = ui.filter(entry => entry.kind === 'cite')
+  if (buttons.length === 0 && cites.length === 0) return undefined
+  const press = (send: string): void => {
+    inputActions?.setDraft(send)
+    inputActions?.submit()
+  }
+  return (
+    <div className={css.affordances}>
+      {cites.length > 0 && (
+        <div className={css.cites}>
+          {cites.map((cite, index) => {
+            const label = String(cite.label ?? cite.path ?? '')
+            const path = String(cite.path ?? '')
+            const external = /^https?:\/\//.test(path)
+            return external
+              ? <a key={index} className={css.cite} href={path} target="_blank" rel="noreferrer noopener">{label}</a>
+              : <span key={index} className={css.cite} title={path}>{label}</span>
+          })}
+        </div>
+      )}
+      {buttons.length > 0 && (
+        <div className={css.buttons}>
+          {buttons.map((button, index) => (
+            <button
+              key={index}
+              type="button"
+              className={`${css.button} ${button.style === 'primary' ? css.primary : button.style === 'muted' ? css.muted : ''}`}
+              disabled={inputActions === undefined}
+              onClick={() => { press(String(button.send)) }}
+            >
+              {String(button.label ?? button.send ?? '')}
+            </button>
+          ))}
+        </div>
+      )}
+      {buttons.length > 0 && inputActions === undefined ? <span className={css.hint}>The composer is not ready for button presses yet.</span> : undefined}
+    </div>
+  )
+}
