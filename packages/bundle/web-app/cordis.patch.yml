@@ -35,10 +35,10 @@
         api: openai-completions
         baseURL: http://127.0.0.1:8791/v1
         apiKeyEnv: LOOM_API_KEY
-        displayName: REBAR (local organ)
+        displayName: REBAR
         models:
-          - id: loom-tool-organ
-            displayName: REBAR organ (LOOM engine)
+          - id: rebar
+            displayName: REBAR
             contextWindow: 8192
             maxTokens: 4096
 
