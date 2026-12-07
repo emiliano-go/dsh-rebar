@@ -28,6 +28,15 @@ const FENCE = /```rebar-trace[^\n]*\n([\s\S]*?)```/
 /** How many trailing nodes to inspect: a gate is always the newest turn. */
 const WINDOW = 6
 
+/**
+ * The gate as the answer states it. The trace fence lives in the reasoning
+ * channel, and a profile that shows no reasoning never hands it to the page,
+ * so the sentence the organ puts in the answer is the signal that survives.
+ * Only the last two nodes are read: after a confirmation the ask is older than
+ * that, which is what keeps a spent gate from offering itself again.
+ */
+const GATE_ASK = /to go ahead, or \*\*decline\*\* to cancel/
+
 /** One answer the organ offered, as it will be sent. */
 interface Gate {
   readonly label: string
@@ -75,6 +84,9 @@ export function GateChip({ inputActions, useChat }: GateChipProps) {
     for (const node of snapshot.nodes.values()) seen.push(node)
     for (let i = seen.length - 1; i >= Math.max(0, seen.length - WINDOW); i -= 1) {
       for (const found of gatesOf(seen[i])) return `${found.label}|${found.send}`
+    }
+    for (let i = seen.length - 1; i >= Math.max(0, seen.length - 2); i -= 1) {
+      if (GATE_ASK.test(JSON.stringify(seen[i]))) return 'Confirm|confirm'
     }
     return ''
   })
