@@ -17,7 +17,7 @@ import css from './AutoWebChip.module.css'
 export type AutoWebChipProps = PropsRuntime<'conversation.input.left'>
 
 /** Last known state, so a reload shows the switch it left in place. */
-const KEY = 'dsh.loom.autoweb'
+const KEY = 'dsh.rebar.autoweb'
 
 /** @returns the locally remembered switch state (off when unreadable). */
 function readLocal(): boolean {

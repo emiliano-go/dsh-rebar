@@ -10,7 +10,7 @@ import type {} from '@deepseek-ai/dsh-client-ui-chat/client'
 import type {} from '@deepseek-ai/dsh-client-ui-conversation/client'
 import type {} from '@deepseek-ai/dsh-client-ui-renderer/client'
 import { AutoWebChip } from './AutoWebChip.tsx'
-import { LoomTraceBody } from './LoomTraceBody.tsx'
+import { RebarTraceBody } from './RebarTraceBody.tsx'
 import { MermaidFence } from './MermaidFence.tsx'
 
 /** Required browser services: the slot registry. */
@@ -23,7 +23,7 @@ export function apply(ctx: ClientContext): void {
   }).inject('conversation.chat.reasoning.body', () => ctx.slots.register({
     name: 'conversation.chat.reasoning.body',
     priority: 50,
-  } as never, LoomTraceBody as never)), 'ui-rebar: reasoning body override')
+  } as never, RebarTraceBody as never)), 'ui-rebar: reasoning body override')
   for (const lang of ['diagram', 'mermaid']) {
     ctx.effect(() => (ctx.slots as unknown as {
       inject: (name: string, register: () => unknown) => () => void

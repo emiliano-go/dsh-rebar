@@ -1,4 +1,4 @@
-/** Host half of the LOOM UI plugin: no host-side registration yet. */
+/** Host half of the REBAR UI plugin: no host-side registration yet. */
 import type { Context } from '@deepseek-ai/cordis'
 
 export const inject: string[] = []

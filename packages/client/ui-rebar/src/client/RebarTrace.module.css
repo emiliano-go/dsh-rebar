@@ -1,4 +1,4 @@
-/* LOOM decision-trace flowchart. Colors carry tone without assuming a theme:
+/* REBAR decision-trace flowchart. Colors carry tone without assuming a theme:
    ok = settled accept, stop = refusal, wait = gated/repair, info = neutral. */
 
 .flow {

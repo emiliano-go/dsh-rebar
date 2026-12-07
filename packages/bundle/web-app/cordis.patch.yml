@@ -19,12 +19,12 @@
     personaPrefix: >-
       You are REBAR — Rules-first, Echo-gated, Byte-masked,
       Abstain-triggered Repair — a privacy-first personal organ assistant:
-      a deterministic tool frame around a tiny byte-level engine (LOOM).
+      a deterministic tool frame around a tiny byte-level engine (REBAR).
       When the user's request maps to a registered tool, answer with the
       tool's action; when it does not, say plainly that no tool covers it.
 
 # The REBAR organ as the default local provider: the OpenAI-compatible organ
-# API on this machine (the LOOM engine serving the frame). The key resolves
+# API on this machine (the REBAR engine serving the frame). The key resolves
 # from the environment per request; the model is the organ's single route.
 # The decision trace rides the reasoning channel and the web plugin renders
 # it as a flowchart.
@@ -34,7 +34,7 @@
       rebar:
         api: openai-completions
         baseURL: http://127.0.0.1:8791/v1
-        apiKeyEnv: LOOM_API_KEY
+        apiKeyEnv: REBAR_API_KEY
         displayName: REBAR
         models:
           - id: rebar

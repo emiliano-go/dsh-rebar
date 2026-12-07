@@ -9,13 +9,13 @@
 import { memo, useMemo } from 'react'
 import type { InputActions } from '@deepseek-ai/dsh-client-ui-conversation/client'
 import type { PropsRenderFactories, PropsRuntime } from '@deepseek-ai/dsh-client-ui-slots/client'
-import { parseLoomTrace, parseTraceText, toneOf, type LoomTrace, type LoomTraceEvent, type LoomUiAffordance } from './trace.ts'
-import css from './LoomTrace.module.css'
+import { parseLoomTrace, parseTraceText, toneOf, type RebarTrace, type RebarTraceEvent, type RebarUiAffordance } from './trace.ts'
+import css from './RebarTrace.module.css'
 
 type ReasoningBodyProps = PropsRuntime<'conversation.chat.reasoning.body'>
   & PropsRenderFactories
 
-export const LoomTraceBody = memo(function LoomTraceBody({
+export const RebarTraceBody = memo(function RebarTraceBody({
   rawText, text, running, renderFactorySlot, inputActions,
 }: ReasoningBodyProps) {
   const trace = useMemo(() => parseLoomTrace(rawText) ?? parseTraceText(rawText), [rawText])
@@ -23,16 +23,16 @@ export const LoomTraceBody = memo(function LoomTraceBody({
     // Not REBAR reasoning: keep the official thinking Markdown body.
     return renderFactorySlot('conversation.chat.reasoning.content', { text, running })
   }
-  return <LoomTraceFlow trace={trace} inputActions={inputActions} />
+  return <RebarTraceFlow trace={trace} inputActions={inputActions} />
 })
 
-function LoomTraceFlow({ trace, inputActions }: {
-  trace: LoomTrace
+function RebarTraceFlow({ trace, inputActions }: {
+  trace: RebarTrace
   inputActions: InputActions | undefined
 }) {
   const events = trace.events
   return (
-    <div className={css.flow} data-loom-trace>
+    <div className={css.flow} data-rebar-trace>
       <div className={css.title}>Decision trace</div>
       <ol className={css.nodes}>
         {events.map((event, index) => (
@@ -44,7 +44,7 @@ function LoomTraceFlow({ trace, inputActions }: {
   )
 }
 
-function FlowNode({ event, last }: { event: LoomTraceEvent; last: boolean }) {
+function FlowNode({ event, last }: { event: RebarTraceEvent; last: boolean }) {
   const tone = toneOf(event)
   const step = String(event.step ?? '')
   const verdict = String(event.verdict ?? '')
@@ -75,7 +75,7 @@ function FlowNode({ event, last }: { event: LoomTraceEvent; last: boolean }) {
 }
 
 function Affordances({ ui, inputActions }: {
-  ui: readonly LoomUiAffordance[]
+  ui: readonly RebarUiAffordance[]
   inputActions: InputActions | undefined
 }) {
   const buttons = ui.filter(entry => entry.kind === 'button' && typeof entry.send === 'string')

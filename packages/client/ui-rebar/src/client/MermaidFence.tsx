@@ -7,7 +7,7 @@
  */
 import { memo, useEffect, useState } from 'react'
 import type { HocShare, PropsRuntime, SlotMap } from '@deepseek-ai/dsh-client-ui-slots/client'
-import css from './LoomTrace.module.css'
+import css from './RebarTrace.module.css'
 
 export type MermaidFenceProps = PropsRuntime<'conversation.chat.markdown.fence'>
   & HocShare<SlotMap['conversation.chat.markdown.fence']>
@@ -54,7 +54,7 @@ export const MermaidFence = memo(function MermaidFence({ lang, code, streaming, 
     if (source === undefined || streaming) return
     let alive = true
     setFailed(false)
-    const id = `loom-diagram-${++diagramCounter}`
+    const id = `rebar-diagram-${++diagramCounter}`
     loadMermaid()
       .then(mm => mm.render(id, source))
       .then(result => { if (alive) setSvg(result.svg) })
@@ -63,7 +63,7 @@ export const MermaidFence = memo(function MermaidFence({ lang, code, streaming, 
   }, [source, streaming])
   if (source === undefined || failed || streaming || svg === undefined) return <>{children}</>
   return (
-    <div className={css.diagramWrap} data-loom-diagram>
+    <div className={css.diagramWrap} data-rebar-diagram>
       <div className={css.diagramBar}>
         <button type="button" className={css.zoomButton} aria-label="Zoom in"
           onClick={() => { setZoom(z => Math.min(4, z * 1.25)) }}>+</button>
