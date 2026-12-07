@@ -3567,6 +3567,9 @@ importers:
       '@deepseek-ai/dsh-client-ui-react':
         specifier: workspace:*
         version: link:../../client/ui-react
+      '@deepseek-ai/dsh-client-ui-rebar':
+        specifier: workspace:*
+        version: link:../../client/ui-rebar
       '@deepseek-ai/dsh-client-ui-reference':
         specifier: workspace:*
         version: link:../../client/ui-reference
@@ -6473,6 +6476,10 @@ importers:
         version: 19.3.1(react@19.3.1)
 
   packages/client/ui-rebar:
+    dependencies:
+      mermaid:
+        specifier: ^11.4.0
+        version: 11.17.2
     devDependencies:
       '@deepseek-ai/cordis':
         specifier: workspace:~

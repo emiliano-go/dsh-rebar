@@ -10,11 +10,12 @@ import type {} from '@deepseek-ai/dsh-client-ui-chat/client'
 import type {} from '@deepseek-ai/dsh-client-ui-conversation/client'
 import type {} from '@deepseek-ai/dsh-client-ui-renderer/client'
 import { LoomTraceBody } from './LoomTraceBody.tsx'
+import { MermaidFence } from './MermaidFence.tsx'
 
 /** Required browser services: the slot registry. */
 export const inject = ['slots']
 
-/** Register the REBAR trace body while the Host serves the browser roster. */
+/** Register the REBAR trace body and the diagram fences while the Host serves the browser roster. */
 export function apply(ctx: ClientContext): void {
   ctx.effect(() => (ctx.slots as unknown as {
     inject: (name: string, register: () => unknown) => () => void
@@ -22,4 +23,12 @@ export function apply(ctx: ClientContext): void {
     name: 'conversation.chat.reasoning.body',
     priority: 50,
   } as never, LoomTraceBody as never)), 'ui-rebar: reasoning body override')
+  for (const lang of ['diagram', 'mermaid']) {
+    ctx.effect(() => (ctx.slots as unknown as {
+      inject: (name: string, register: () => unknown) => () => void
+    }).inject('conversation.chat.markdown.fence', () => ctx.slots.register({
+      name: 'conversation.chat.markdown.fence', key: lang,
+      id: `@deepseek-ai/dsh-client-ui-rebar/${lang}`,
+    } as never, MermaidFence as never)), `ui-rebar: ${lang} fence`)
+  }
 }

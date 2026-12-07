@@ -9,7 +9,7 @@
 import { memo, useMemo } from 'react'
 import type { InputActions } from '@deepseek-ai/dsh-client-ui-conversation/client'
 import type { PropsRenderFactories, PropsRuntime } from '@deepseek-ai/dsh-client-ui-slots/client'
-import { eventSummary, parseLoomTrace, toneOf, type LoomTrace, type LoomTraceEvent, type LoomUiAffordance } from './trace.ts'
+import { eventSummary, parseLoomTrace, parseTraceText, toneOf, type LoomTrace, type LoomTraceEvent, type LoomUiAffordance } from './trace.ts'
 import css from './LoomTrace.module.css'
 
 type ReasoningBodyProps = PropsRuntime<'conversation.chat.reasoning.body'>
@@ -18,9 +18,9 @@ type ReasoningBodyProps = PropsRuntime<'conversation.chat.reasoning.body'>
 export const LoomTraceBody = memo(function LoomTraceBody({
   rawText, text, running, renderFactorySlot, inputActions,
 }: ReasoningBodyProps) {
-  const trace = useMemo(() => parseLoomTrace(rawText), [rawText])
+  const trace = useMemo(() => parseLoomTrace(rawText) ?? parseTraceText(rawText), [rawText])
   if (trace === undefined) {
-    // Not a REBAR trace: keep the official reasoning Markdown body.
+    // Not REBAR reasoning: keep the official thinking Markdown body.
     return renderFactorySlot('conversation.chat.reasoning.content', { text, running })
   }
   return <LoomTraceFlow trace={trace} inputActions={inputActions} />

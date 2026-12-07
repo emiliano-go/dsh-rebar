@@ -72,3 +72,43 @@ export function eventSummary(event: LoomTraceEvent): string {
   if (extra === '') return verdict
   return `${verdict}${verdict === '' ? '' : ' - '}${extra}`.trim()
 }
+
+const HEADING = 'How I decided your last message:'
+const NUMBERED = /^\s*(\d+)\.\s+([a-z][a-z-]*)(?::\s*(.*))?$/
+
+/**
+ * Fallback trace parser for the readable reasoning text the organ writes above
+ * the fence. Used when the ```loom-trace block is absent or unreadable, so a
+ * REBAR turn always renders the flowchart instead of the plain thinking box.
+ * Returns undefined for reasoning that is not a REBAR decision summary.
+ */
+export function parseTraceText(raw: string | undefined): LoomTrace | undefined {
+  if (raw === undefined || !raw.includes(HEADING)) return undefined
+  const events: LoomTraceEvent[] = []
+  for (const line of raw.split(/\r?\n/)) {
+    const m = NUMBERED.exec(line)
+    if (m === null) continue
+    const step = m[2] ?? '?'
+    const rest = (m[3] ?? '').trim()
+    if (step === 'you') {
+      events.push({ step, text: rest.replace(/^"|"$/g, '') })
+      continue
+    }
+    // format_trace writes: "verdict - tool shopping - reason no_match -
+    // - detail line - (note)"; the proposal rides a quoted string.
+    const bits = rest.split(' - ')
+    const record: Record<string, unknown> = { step, verdict: bits[0]?.trim() ?? '' }
+    for (const bit of bits.slice(1)) {
+      const kv = /^([a-z]+):?\s+(.+)$/.exec(bit)
+      const quoted = /^"([^"]*)"$/.exec(bit)
+      const detail = /^-\s+(.*)$/.exec(bit)
+      const note = /^\((.*)\)$/.exec(bit)
+      if (quoted !== null && record['proposal'] === undefined) record['proposal'] = quoted[1]
+      else if (detail !== null) record['detail'] = detail[1]
+      else if (note !== null) record['note'] = note[1]
+      else if (kv !== null && ['tool', 'action', 'reason'].includes(kv[1])) record[kv[1]] = kv[2]
+    }
+    events.push(record as LoomTraceEvent)
+  }
+  return events.length === 0 ? undefined : { events, ui: [] }
+}
