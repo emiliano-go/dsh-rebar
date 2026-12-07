@@ -4,12 +4,13 @@ import type { ObservableSnapshot } from '@deepseek-ai/dsh-client-store'
 import type { UseDisclosure } from '../contract/slots.ts'
 
 /**
- * Own one initially collapsed disclosure without an external subscription.
+ * Own one disclosure without an external subscription.
  * @param version - reset generation; unchanged generations retain local open state.
+ * @param initiallyExpanded - whether the first generation starts open.
  * @returns the open state, an explicit setter, and a toggle action.
  */
-export function useDisclosure(version = 0): ReturnType<UseDisclosure> {
-  const [expandedVersion, setExpandedVersion] = useState<number | null>(null)
+export function useDisclosure(version = 0, initiallyExpanded = false): ReturnType<UseDisclosure> {
+  const [expandedVersion, setExpandedVersion] = useState<number | null>(() => initiallyExpanded ? version : null)
   const expanded = expandedVersion === version
   const setExpanded = useCallback((open: boolean) => {
     setExpandedVersion(open ? version : null)
@@ -23,13 +24,14 @@ export function useDisclosure(version = 0): ReturnType<UseDisclosure> {
 /**
  * Bind a Hook without subscribing until a component calls it.
  * @param reset - stable source whose version advances when the seat is hidden by its Turn.
+ * @param initiallyExpanded - whether each first generation starts open.
  * @returns a Hook with independent open state for each invocation.
  */
-export function bindDisclosure(reset: ObservableSnapshot<number>): UseDisclosure {
+export function bindDisclosure(reset: ObservableSnapshot<number>, initiallyExpanded = false): UseDisclosure {
   const subscribe = (listener: () => void) => reset.subscribe(listener)
   const getSnapshot = () => reset.getSnapshot()
   return function useBoundDisclosure() {
     const version = useSyncExternalStore(subscribe, getSnapshot)
-    return useDisclosure(version)
+    return useDisclosure(version, initiallyExpanded)
   }
 }

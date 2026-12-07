@@ -6,7 +6,6 @@
  * official code block, so a broken diagram never loses its source.
  */
 import { memo, useEffect, useState } from 'react'
-import type { ReactNode } from 'react'
 import type { HocShare, PropsRuntime, SlotMap } from '@deepseek-ai/dsh-client-ui-slots/client'
 import css from './LoomTrace.module.css'
 
@@ -50,6 +49,7 @@ export const MermaidFence = memo(function MermaidFence({ lang, code, streaming, 
   const source = diagramSource(lang, code)
   const [svg, setSvg] = useState<string | undefined>(undefined)
   const [failed, setFailed] = useState(false)
+  const [zoom, setZoom] = useState(1)
   useEffect(() => {
     if (source === undefined || streaming) return
     let alive = true
@@ -62,5 +62,22 @@ export const MermaidFence = memo(function MermaidFence({ lang, code, streaming, 
     return () => { alive = false }
   }, [source, streaming])
   if (source === undefined || failed || streaming || svg === undefined) return <>{children}</>
-  return <div className={css.diagram} data-loom-diagram dangerouslySetInnerHTML={{ __html: svg }} />
+  return (
+    <div className={css.diagramWrap} data-loom-diagram>
+      <div className={css.diagramBar}>
+        <button type="button" className={css.zoomButton} aria-label="Zoom in"
+          onClick={() => { setZoom(z => Math.min(4, z * 1.25)) }}>+</button>
+        <button type="button" className={css.zoomButton} aria-label="Zoom out"
+          onClick={() => { setZoom(z => Math.max(0.4, z / 1.25)) }}>&minus;</button>
+        <button type="button" className={css.zoomButton} aria-label="Reset zoom"
+          onClick={() => { setZoom(1) }}>1:1</button>
+        <span className={css.zoomLabel}>{Math.round(zoom * 100)}%</span>
+      </div>
+      <div className={css.diagramViewport}>
+        <div className={css.diagram}
+          style={{ transform: `scale(${zoom})`, width: zoom <= 1 ? `${100 / zoom}%` : '100%' }}
+          dangerouslySetInnerHTML={{ __html: svg }} />
+      </div>
+    </div>
+  )
 })

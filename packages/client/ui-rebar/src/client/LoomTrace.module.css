@@ -72,6 +72,38 @@
   font-weight: 600;
 }
 
+.stepRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 8px;
+}
+
+.verdict {
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.verdict.ok { color: #2f9e5e; background: transparent; }
+.verdict.stop { color: #d25454; background: transparent; }
+.verdict.wait { color: #d0a13e; background: transparent; }
+.verdict.info { background: transparent; opacity: 0.85; }
+
+.chip {
+  font-size: 10.5px;
+  padding: 1px 7px;
+  border-radius: 999px;
+  border: 1px solid color-mix(in oklab, currentColor 25%, transparent);
+  opacity: 0.8;
+  white-space: nowrap;
+}
+
+.nodeBody {
+  opacity: 0.78;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
 .summary {
   opacity: 0.75;
   overflow-wrap: anywhere;
@@ -149,20 +181,62 @@
   opacity: 0.6;
 }
 
-/* Rendered Mermaid diagram: centered, theme-aware, scrollable when wide. */
-.diagram {
+/* Rendered Mermaid diagram: zoom controls + scrollable viewport. */
+.diagramWrap {
   display: flex;
-  justify-content: center;
-  overflow-x: auto;
+  flex-direction: column;
+  gap: 4px;
   margin: 8px 0;
-  padding: 12px;
+}
+
+.diagramBar {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11px;
+  opacity: 0.85;
+}
+
+.zoomButton {
+  font: inherit;
+  font-size: 12px;
+  line-height: 1;
+  width: 22px;
+  height: 20px;
+  border-radius: 6px;
+  border: 1px solid color-mix(in oklab, currentColor 25%, transparent);
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+
+.zoomButton:hover {
+  opacity: 1;
+  border-color: currentColor;
+}
+
+.zoomLabel {
+  opacity: 0.65;
+  min-width: 38px;
+}
+
+.diagramViewport {
+  overflow: auto;
+  max-height: 72vh;
   border: 1px solid color-mix(in oklab, currentColor 12%, transparent);
   border-radius: 10px;
   background: color-mix(in oklab, currentColor 4%, transparent);
 }
 
+.diagram {
+  display: flex;
+  justify-content: center;
+  padding: 12px;
+  transform-origin: top left;
+}
+
 .diagram svg {
-  max-width: 100%;
+  max-width: none;
   height: auto;
 }
 

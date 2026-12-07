@@ -95,18 +95,20 @@ export function parseTraceText(raw: string | undefined): LoomTrace | undefined {
       continue
     }
     // format_trace writes: "verdict - tool shopping - reason no_match -
-    // - detail line - (note)"; the proposal rides a quoted string.
+    // - detail line - (note) - 34ms"; the proposal rides a quoted string.
     const bits = rest.split(' - ')
     const record: Record<string, unknown> = { step, verdict: bits[0]?.trim() ?? '' }
     for (const bit of bits.slice(1)) {
+      const timing = /^(\d+)ms$/.exec(bit)
       const kv = /^([a-z]+):?\s+(.+)$/.exec(bit)
       const quoted = /^"([^"]*)"$/.exec(bit)
       const detail = /^-\s+(.*)$/.exec(bit)
       const note = /^\((.*)\)$/.exec(bit)
-      if (quoted !== null && record['proposal'] === undefined) record['proposal'] = quoted[1]
+      if (timing !== null) record['ms'] = Number(timing[1])
+      else if (quoted !== null && record['proposal'] === undefined) record['proposal'] = quoted[1]
       else if (detail !== null) record['detail'] = detail[1]
       else if (note !== null) record['note'] = note[1]
-      else if (kv !== null && ['tool', 'action', 'reason'].includes(kv[1])) record[kv[1]] = kv[2]
+      else if (kv !== null && ['tool', 'action', 'reason'].includes(kv[1]!)) record[kv[1]!] = kv[2]!
     }
     events.push(record as LoomTraceEvent)
   }

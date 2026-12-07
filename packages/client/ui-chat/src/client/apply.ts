@@ -72,7 +72,10 @@ export const CHAT_NODE_INJECT: ChatNodeInjected = {
     turnData: (_standard, { turnData }) => function useTurnData(key) {
       return useTurnDataValue(turnData, key)
     },
-    disclosure: (_standard, { disclosureReset }) => bindDisclosure(disclosureReset),
+    // The chat seat's disclosure serves the reasoning rows: start them
+    // open so the decision trace shows without a click, live while it
+    // streams (fork choice: REBAR's trace is the point of the Think row).
+    disclosure: (_standard, { disclosureReset }) => bindDisclosure(disclosureReset, true),
     groupAction: (_standard, { useGroupAction }) => useGroupAction,
     presentation: (_standard, { usePresentation }) => usePresentation,
   },

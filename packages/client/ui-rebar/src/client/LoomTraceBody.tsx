@@ -9,7 +9,7 @@
 import { memo, useMemo } from 'react'
 import type { InputActions } from '@deepseek-ai/dsh-client-ui-conversation/client'
 import type { PropsRenderFactories, PropsRuntime } from '@deepseek-ai/dsh-client-ui-slots/client'
-import { eventSummary, parseLoomTrace, parseTraceText, toneOf, type LoomTrace, type LoomTraceEvent, type LoomUiAffordance } from './trace.ts'
+import { parseLoomTrace, parseTraceText, toneOf, type LoomTrace, type LoomTraceEvent, type LoomUiAffordance } from './trace.ts'
 import css from './LoomTrace.module.css'
 
 type ReasoningBodyProps = PropsRuntime<'conversation.chat.reasoning.body'>
@@ -47,7 +47,13 @@ function LoomTraceFlow({ trace, inputActions }: {
 function FlowNode({ event, last }: { event: LoomTraceEvent; last: boolean }) {
   const tone = toneOf(event)
   const step = String(event.step ?? '')
-  const summary = eventSummary(event)
+  const verdict = String(event.verdict ?? '')
+  const body = String(event.proposal ?? event.text ?? event.detail ?? event.note ?? event.reason ?? '')
+  const chips: Array<[string, string]> = []
+  if (event.tool !== undefined) chips.push(['tool', String(event.tool)])
+  if (event.action !== undefined) chips.push(['action', String(event.action)])
+  if (event.reason !== undefined) chips.push(['reason', String(event.reason)])
+  if (typeof event.ms === 'number') chips.push(['', `${event.ms}ms`])
   return (
     <li className={`${css.node} ${last ? css.last : ''}`}>
       <div className={css.rail}>
@@ -55,8 +61,14 @@ function FlowNode({ event, last }: { event: LoomTraceEvent; last: boolean }) {
         {last ? undefined : <span className={css.line} aria-hidden />}
       </div>
       <div className={css.body}>
-        <span className={css.step}>{step}</span>
-        {summary === '' ? undefined : <span className={css.summary}>{summary}</span>}
+        <div className={css.stepRow}>
+          <span className={css.step}>{step}</span>
+          {verdict === '' ? undefined : <span className={`${css.verdict} ${css[tone]}`}>{verdict}</span>}
+          {chips.map(([label, value], index) => (
+            <span key={index} className={css.chip}>{label === '' ? value : `${label}: ${value}`}</span>
+          ))}
+        </div>
+        {body === '' ? undefined : <div className={css.nodeBody}>{body}</div>}
       </div>
     </li>
   )
