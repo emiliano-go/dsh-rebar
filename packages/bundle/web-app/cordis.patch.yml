@@ -195,6 +195,21 @@
       name: '@deepseek-ai/dsh-mcp-manager'
       inject: [credentials]
 
+    # The math model as a served tool: a byte model that writes Lean proofs and
+    # Lean judges them, beside a tactic ladder that is search and no model.
+    # scripts/rebar-math-setup.sh installs the checkout this row starts, and a
+    # machine without that checkout fails this row alone. It runs on CPU.
+    - id: mcp-server-rebar-math
+      name: '@deepseek-ai/dsh-mcp-manager/server'
+      config:
+        serverName: rebar-math
+        transport: stdio
+        command: bash
+        args:
+          - -c
+          - 'exec "$HOME/.local/share/rebar-math/prover/serve"'
+        toolCallTimeoutMs: 300000
+
     # MCP connector accounts on the Plugins page; connectors register their
     # OAuth server with `ctx.mcpAccounts`.
     - id: mcp-account

@@ -19,6 +19,25 @@ The network and the tool package live in separate repositories:
 - [emiliano-go/rebar](https://github.com/emiliano-go/rebar): the network, the grammars, the intent decoder, the benchmarks;
 - [emiliano-go/rebar-mcp](https://github.com/emiliano-go/rebar-mcp): the rules layer and the fifteen record tools, with no weights in sight.
 
+### The math model
+
+[emiliano-go/rebar-math](https://github.com/emiliano-go/rebar-math) is the same network pointed at Lean: it writes a proof, Lean judges it, and the diagnostics go back into the next round. The bundle carries one row for it, `mcp-server-rebar-math`, so a session sees four tools:
+
+| Tool | What it is |
+|---|---|
+| `math_status` | what is installed, with the path of each piece |
+| `math_check` | compile Lean source through the oracle |
+| `math_ladder` | the tactic ladder: search, and no model |
+| `math_prove` | the repair loop, with Lean as the judge |
+
+```sh
+scripts/rebar-math-setup.sh          # clone it, then report what is missing
+scripts/rebar-math-setup.sh --venv   # also build its interpreter with torch
+scripts/rebar-math-setup.sh --lean   # also install Lean through elan
+```
+
+The weights are committed in that repository, so the only downloads are Lean and, for the calculus tier, Mathlib. It runs on CPU. A machine without the checkout fails that row alone.
+
 Everything below is upstream DeepSeek Harness documentation and applies unchanged.
 
 ## Upstream
