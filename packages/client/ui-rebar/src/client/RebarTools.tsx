@@ -1,10 +1,10 @@
 /**
- * The organ's whole toolset, reachable from the composer.
+ * The model's whole toolset, reachable from the composer.
  *
  * Fifteen tools ship in `tools_registry.json`, and nothing in the chat surface
  * says so: a capability the reader cannot see is one they never reach for. This
  * puts the shipped list one click away, grouped by the work it clusters into,
- * each row carrying a request the organ already routes and the fields it keeps.
+ * each row carrying a request the model already routes and the fields it keeps.
  *
  * Picking a row fills the editor and stops there. It does not submit: a menu
  * that writes a shopping item into someone's list because they were browsing is
@@ -75,7 +75,7 @@ export function RebarTools({ inputActions }: RebarToolsProps) {
         aria-expanded={open}
         aria-haspopup="menu"
         aria-label={`Tools, ${TOOL_COUNT} available`}
-        title={`All ${TOOL_COUNT} things the organ can keep track of`}
+        title={`All ${TOOL_COUNT} things the model can keep track of`}
         onClick={() => { setOpen((v) => !v) }}
       >
         <span className={open ? `${css.dot} ${css.dotOn}` : css.dot} aria-hidden />

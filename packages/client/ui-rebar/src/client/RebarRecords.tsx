@@ -1,9 +1,9 @@
 /**
- * What the organ keeps, in one place.
+ * What the model keeps, in one place.
  *
  * The model's memory is invisible otherwise: it answers "nothing yet" only
  * when asked, and a person cannot see their calendar, their spending or the
- * shopping list unless they ask question by question. This reads the organ's
+ * shopping list unless they ask question by question. This reads the model's
  * own record archive over loopback and draws it, grouped the same way the
  * tool picker groups the tools, so the two surfaces agree.
  *
@@ -15,7 +15,7 @@ import type { PropsRuntime } from '@deepseek-ai/dsh-client-ui-slots/client'
 import { TOOL_GROUPS } from './tools'
 import css from './RebarRecords.module.css'
 
-/** Only loopback serves this; the socket the organ binds is 127.0.0.1. */
+/** Only loopback serves this; the socket the model binds is 127.0.0.1. */
 const RECORDS_URL = 'http://127.0.0.1:8791/v1/rebar/records'
 
 /** Tools whose money field is money going out, for the headline figure. */
@@ -82,11 +82,11 @@ export function RebarRecords({ inputActions: _inputActions }: RebarRecordsProps)
     setBusy(true)
     try {
       const res = await fetch(RECORDS_URL, { headers: { Accept: 'application/json' } })
-      if (!res.ok) throw new Error(`the organ answered ${res.status}`)
+      if (!res.ok) throw new Error(`the model answered ${res.status}`)
       setData((await res.json()) as Payload)
       setError('')
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'could not reach the organ')
+      setError(err instanceof Error ? err.message : 'could not reach the model')
     } finally {
       setBusy(false)
     }
@@ -146,7 +146,7 @@ export function RebarRecords({ inputActions: _inputActions }: RebarRecordsProps)
         className={open ? `${css.chip} ${css.chipOn}` : css.chip}
         aria-label={data === null ? 'Records' : `Records, ${data.total} saved`}
         aria-expanded={open}
-        title="Everything the organ keeps"
+        title="Everything the model keeps"
         onClick={() => { setOpen((v) => !v) }}
       >
         <span className={css.dot} aria-hidden="true" />
@@ -162,7 +162,7 @@ export function RebarRecords({ inputActions: _inputActions }: RebarRecordsProps)
             aria-label="Close records"
             onClick={() => { setOpen(false) }}
           />
-          <aside className={css.drawer} role="dialog" aria-label="What the organ keeps">
+          <aside className={css.drawer} role="dialog" aria-label="What the model keeps">
             <header className={css.head}>
               <div>
                 <p className={css.kicker}>
@@ -184,7 +184,7 @@ export function RebarRecords({ inputActions: _inputActions }: RebarRecordsProps)
 
             {error !== '' ? (
               <p className={css.error}>
-                The organ is not answering ({error}). Its service may be restarting.
+                The model is not answering ({error}). Its service may be restarting.
               </p>
             ) : null}
 

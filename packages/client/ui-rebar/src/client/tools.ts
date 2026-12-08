@@ -1,5 +1,5 @@
 /**
- * The organ's shipped toolset, as the composer needs to show it.
+ * The model's shipped toolset, as the composer needs to show it.
  *
  * This mirrors `tool_system/tools_registry.json` - every tool the model can
  * route to, with the fields it keeps - but says it in the shape a person can
@@ -7,7 +7,7 @@
  * A tool the reader cannot see is a capability they never reach for, which is
  * the whole point of putting this in the composer.
  *
- * Every sample below was SENT to the running organ and had to come back
+ * Every sample below was SENT to the running model and had to come back
  * recorded; phrases that only looked plausible ("flight to Lisbon", "applied
  * to Stripe for backend") abstained or fell through to the web, and an
  * example that does not work teaches the wrong habit. Re-verify a sample
@@ -16,9 +16,9 @@
 
 /** One routable tool: what it is called and the phrase that reaches it. */
 export interface RebarTool {
-  /** Registry name, exactly as the organ spells it. */
+  /** Registry name, exactly as the model spells it. */
   readonly name: string
-  /** Fields the organ stores, in registry order. */
+  /** Fields the model stores, in registry order. */
   readonly fields: readonly string[]
   /** A request that reaches this tool, written the way a person would. */
   readonly sample: string

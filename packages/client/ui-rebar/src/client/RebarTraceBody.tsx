@@ -1,8 +1,8 @@
 /**
  * REBAR decision-trace flowchart: the native replacement for thinking blocks.
- * The organ's reasoning channel carries the full decision pipeline as a
+ * The model's reasoning channel carries the full decision pipeline as a
  * structured trace; this body renders it as a vertical flowchart with
- * verdict-colored nodes, and surfaces the organ's own affordances - gate
+ * verdict-colored nodes, and surfaces the model's own affordances - gate
  * buttons that draft their command into the composer, and cited sources.
  * Non-REBAR reasoning keeps the official Markdown body untouched.
  */

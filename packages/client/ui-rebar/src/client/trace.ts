@@ -1,5 +1,5 @@
 /**
- * REBAR trace payload: the fenced ```rebar-trace JSON block the organ rides on
+ * REBAR trace payload: the fenced ```rebar-trace JSON block the model rides on
  * reasoning_content. The readable text above the fence stays for plain
  * OpenAI consumers; a native harness parses the structured block.
  */
@@ -18,7 +18,7 @@ export interface RebarTraceEvent {
   readonly [key: string]: unknown
 }
 
-/** One UI affordance the organ's gates understand. */
+/** One UI affordance the model's gates understand. */
 export interface RebarUiAffordance {
   readonly kind?: string
   readonly label?: string
@@ -77,7 +77,7 @@ const HEADING = 'How I decided your last message:'
 const NUMBERED = /^\s*(\d+)\.\s+([a-z][a-z-]*)(?::\s*(.*))?$/
 
 /**
- * Fallback trace parser for the readable reasoning text the organ writes above
+ * Fallback trace parser for the readable reasoning text the model writes above
  * the fence. Used when the ```rebar-trace block is absent or unreadable, so a
  * REBAR turn always renders the flowchart instead of the plain thinking box.
  * Returns undefined for reasoning that is not a REBAR decision summary.

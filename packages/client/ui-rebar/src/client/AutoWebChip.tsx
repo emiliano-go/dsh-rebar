@@ -3,7 +3,7 @@
  * plan chips: when it is on, a request that neither routing nor the decoder
  * could place leaves for the read-only web search instead of a dead-end
  * refusal. The chip owns no truth of its own - it submits the same
- * `autoweb on|off` line a typed command would, and the organ persists the
+ * `autoweb on|off` line a typed command would, and the model persists the
  * setting, so the optimistic local echo only bridges the round trip.
  */
 import { useCallback, useState } from 'react'

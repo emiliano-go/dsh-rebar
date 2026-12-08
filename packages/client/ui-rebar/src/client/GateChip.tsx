@@ -1,5 +1,5 @@
 /**
- * Gate buttons in the composer: the organ's pending change needs one bare
+ * Gate buttons in the composer: the model's pending change needs one bare
  * "confirm", and asking a person to type that word to approve something they
  * just asked for is a trap - the buttons exist in the trace already, but they
  * render inside the reasoning body, which stays collapsed until opened. A gate
@@ -8,7 +8,7 @@
  * This reads the last few chat nodes for a ```rebar-trace fence that carries a
  * button affordance, then offers the same two answers in the composer, where
  * they are always in view. It owns no truth: it submits exactly the text the
- * organ put in `send`, so a typed "confirm" and a pressed Confirm are the same
+ * model put in `send`, so a typed "confirm" and a pressed Confirm are the same
  * request.
  */
 import { useCallback } from 'react'
@@ -22,7 +22,7 @@ import css from './GateChip.module.css'
 /** Full props of the composer gate chip. */
 export type GateChipProps = PropsRuntime<'conversation.input.left'>
 
-/** The organ's fenced trace, wherever it sits inside a node. */
+/** The model's fenced trace, wherever it sits inside a node. */
 const FENCE = /```rebar-trace[^\n]*\n([\s\S]*?)```/
 
 /** How many trailing nodes to inspect: a gate is always the newest turn. */
@@ -31,13 +31,13 @@ const WINDOW = 6
 /**
  * The gate as the answer states it. The trace fence lives in the reasoning
  * channel, and a profile that shows no reasoning never hands it to the page,
- * so the sentence the organ puts in the answer is the signal that survives.
+ * so the sentence the model puts in the answer is the signal that survives.
  * Only the last two nodes are read: after a confirmation the ask is older than
  * that, which is what keeps a spent gate from offering itself again.
  */
 const GATE_ASK = /to go ahead, or \*\*decline\*\* to cancel/
 
-/** One answer the organ offered, as it will be sent. */
+/** One answer the model offered, as it will be sent. */
 interface Gate {
   readonly label: string
   readonly send: string
@@ -74,7 +74,7 @@ function gatesOf(node: unknown): Gate[] {
 }
 
 /**
- * Offer the organ's own gate answers in the composer.
+ * Offer the model's own gate answers in the composer.
  * @param props - the session's input actions and its chat selector.
  * @returns the gate buttons, or null when the newest turn asks nothing.
  */

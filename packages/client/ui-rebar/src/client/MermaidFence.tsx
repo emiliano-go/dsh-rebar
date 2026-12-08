@@ -1,5 +1,5 @@
 /**
- * REBAR diagram fences: the organ marks diagrams with JSON
+ * REBAR diagram fences: the model marks diagrams with JSON
  * ({"type":"diagram","mermaid":...}) inside ```diagram fences so answers can
  * interleave text -> diagram -> text; plain ```mermaid fences render too.
  * The mermaid engine lazy-loads on first use; any failure falls back to the

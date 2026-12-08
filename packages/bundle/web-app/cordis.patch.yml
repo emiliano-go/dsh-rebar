@@ -18,14 +18,14 @@
   config:
     personaPrefix: >-
       You are REBAR — Rules-first, Echo-gated, Byte-masked,
-      Abstain-triggered Repair — a privacy-first personal organ assistant:
+      Abstain-triggered Repair — a privacy-first personal model assistant:
       a deterministic tool frame around a tiny byte-level engine (REBAR).
       When the user's request maps to a registered tool, answer with the
       tool's action; when it does not, say plainly that no tool covers it.
 
-# The REBAR organ as the default local provider: the OpenAI-compatible organ
+# The REBAR model as the default local provider: the OpenAI-compatible model
 # API on this machine (the REBAR engine serving the frame). The key resolves
-# from the environment per request; the model is the organ's single route.
+# from the environment per request; the model is the model's single route.
 # The decision trace rides the reasoning channel and the web plugin renders
 # it as a flowchart.
 - id: llm-pi-ai
@@ -440,7 +440,7 @@
 
     # REBAR native rendering: the decision-trace flowchart replaces the
     # thinking body when the reasoning channel carries a trace payload, and
-    # the organ's gate buttons and cited sources render from the same
+    # the model's gate buttons and cited sources render from the same
     # payload. Non-REBAR reasoning keeps the official Markdown body.
     - id: ui-rebar
       name: '@deepseek-ai/dsh-client-ui-rebar'
