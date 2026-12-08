@@ -6,6 +6,12 @@
  * act on: one example request per tool, ready to be dropped into the editor.
  * A tool the reader cannot see is a capability they never reach for, which is
  * the whole point of putting this in the composer.
+ *
+ * Every sample below was SENT to the running organ and had to come back
+ * recorded; phrases that only looked plausible ("flight to Lisbon", "applied
+ * to Stripe for backend") abstained or fell through to the web, and an
+ * example that does not work teaches the wrong habit. Re-verify a sample
+ * against the registry's own keywords before changing one.
  */
 
 /** One routable tool: what it is called and the phrase that reaches it. */
@@ -39,22 +45,22 @@ export const TOOL_GROUPS: readonly RebarToolGroup[] = [
       {
         name: 'subscriptions',
         fields: ['title', 'amount', 'renewal'],
-        sample: 'netflix is 12 a month, renews the 5th',
+        sample: 'add a subscription: netflix 12 a month',
       },
       {
         name: 'invoices',
         fields: ['title', 'amount', 'due', 'done'],
-        sample: 'invoice Acme 400 due the 20th',
+        sample: 'create an invoice for Acme 400 due the 20th',
       },
       {
         name: 'travel',
         fields: ['title', 'city', 'date'],
-        sample: 'flight to Lisbon on the 12th',
+        sample: 'add a trip to Paris on the 12th',
       },
       {
         name: 'meetings',
         fields: ['title', 'who', 'date', 'time', 'location'],
-        sample: 'meeting with Ana on friday at 3',
+        sample: 'schedule a meeting with Ana on friday at 3pm',
       },
     ],
   },
@@ -64,17 +70,17 @@ export const TOOL_GROUPS: readonly RebarToolGroup[] = [
       {
         name: 'shopping',
         fields: ['item', 'qty', 'bought'],
-        sample: 'add milk',
+        sample: 'add milk to my shopping list',
       },
       {
         name: 'inventory',
         fields: ['item', 'qty', 'location'],
-        sample: '2 batteries in the drawer',
+        sample: 'add 5 cables to inventory',
       },
       {
         name: 'books',
         fields: ['title', 'due', 'done'],
-        sample: 'add Dune, due the 20th',
+        sample: 'add Dune to my books, due the 20th',
       },
       {
         name: 'meds',
@@ -84,7 +90,7 @@ export const TOOL_GROUPS: readonly RebarToolGroup[] = [
       {
         name: 'facts',
         fields: ['title', 'value', 'source'],
-        sample: 'my wifi is net5',
+        sample: 'remember my plate is ABC123',
       },
     ],
   },
@@ -94,27 +100,27 @@ export const TOOL_GROUPS: readonly RebarToolGroup[] = [
       {
         name: 'contacts',
         fields: ['title', 'birthday', 'city'],
-        sample: "Ana's birthday is 4 march",
+        sample: 'add contact Ana, birthday 4 March',
       },
       {
         name: 'crm',
         fields: ['title', 'contact', 'value'],
-        sample: 'Ana at Acme, deal worth 5000',
+        sample: 'add a deal: Ana at Acme',
       },
       {
         name: 'issues',
         fields: ['title', 'assignee', 'due', 'done'],
-        sample: 'login bug, assign to Sam, due friday',
+        sample: 'add an issue: login bug, assign to Sam, due friday',
       },
       {
         name: 'jobs',
         fields: ['title', 'applied', 'done'],
-        sample: 'applied to Stripe for backend',
+        sample: 'log a job: backend at Stripe',
       },
       {
         name: 'messages',
         fields: ['title', 'recipient', 'done'],
-        sample: 'message Ana about the invoice',
+        sample: 'add a message: email the team about the quarterly update',
       },
     ],
   },

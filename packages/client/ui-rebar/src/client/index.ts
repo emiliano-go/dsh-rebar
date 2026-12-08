@@ -12,6 +12,7 @@ import type {} from '@deepseek-ai/dsh-client-ui-renderer/client'
 import { AutoWebChip } from './AutoWebChip.tsx'
 import { GateChip } from './GateChip.tsx'
 import { RebarTools } from './RebarTools.tsx'
+import { RebarRecords } from './RebarRecords.tsx'
 import { RebarTraceBody } from './RebarTraceBody.tsx'
 import { MermaidFence } from './MermaidFence.tsx'
 
@@ -55,4 +56,11 @@ export function apply(ctx: ClientContext): void {
     id: '@deepseek-ai/dsh-client-ui-rebar/tools',
     order: 20,
   } as never, RebarTools as never)), 'ui-rebar: tool picker')
+  ctx.effect(() => (ctx.slots as unknown as {
+    inject: (name: string, register: () => unknown) => () => void
+  }).inject('conversation.input.left', () => ctx.slots.register({
+    name: 'conversation.input.left',
+    id: '@deepseek-ai/dsh-client-ui-rebar/records',
+    order: 30,
+  } as never, RebarRecords as never)), 'ui-rebar: records drawer')
 }
