@@ -2,6 +2,27 @@
 
 English | [中文](README.zh.md)
 
+## This fork
+
+This is [emiliano-go/dsh-rebar](https://github.com/emiliano-go/dsh-rebar), a fork of DeepSeek Harness that carries one addition: the `rebar` client plugin in `packages/client/ui-rebar`. It turns the harness into the front end of a personal agent organ whose rules do the routing, and whose 3.1 million parameter model only repairs what those rules refuse.
+
+What the plugin adds, in the composer and in the session:
+
+- a **workspace write** chip and a **web on miss** chip, so the two decisions that most change a turn's risk are one click rather than a paragraph of instructions;
+- a **records drawer** that shows what the organ actually stored, per tool, so a wrong write is visible instead of inferred;
+- a **tool palette** with the organ's whole toolset one click from the composer;
+- a **gate chip** for the confirm step, keyed on the answer the person gave;
+- a `rebar-trace` fenced block that renders the organ's repair trace, so a repaired request shows its four gates rather than a black box.
+
+The organ and the model are separate repositories:
+
+- [emiliano-go/rebar](https://github.com/emiliano-go/rebar): the model, the grammar, the intent decoder, the benchmarks;
+- [emiliano-go/rebar-mcp](https://github.com/emiliano-go/rebar-mcp): the fifteen record tools, with no model in sight.
+
+Everything below is upstream DeepSeek Harness documentation and applies unchanged.
+
+## Upstream
+
 DeepSeek Harness (`dsh`) is an open-source agent harness developed by [DeepSeek AI](https://deepseek.com).
 
 It is built on an **everything-is-a-plugin** architecture and powered by [Cordis](https://github.com/cordiverse/cordis), whose design is described in [_A Programming Paradigm for Spatiotemporal Composability_](https://arxiv.org/abs/2608.25512).
