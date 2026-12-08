@@ -38,6 +38,8 @@ scripts/rebar-math-setup.sh --lean   # also install Lean through elan
 
 The weights are committed in that repository, so the only downloads are Lean and, for the calculus tier, Mathlib. It runs on CPU. A machine without the checkout fails that row alone.
 
+Both surfaces typeset: a trace keeps the thinking it summarizes above the flowchart, and the math tools render their statements, results and formulas as Markdown rather than as TeX source.
+
 Everything below is upstream DeepSeek Harness documentation and applies unchanged.
 
 ## Upstream
