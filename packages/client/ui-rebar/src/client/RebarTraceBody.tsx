@@ -4,39 +4,69 @@
  * structured trace; this body renders it as a vertical flowchart with
  * verdict-colored nodes, and surfaces the model's own affordances - gate
  * buttons that draft their command into the composer, and cited sources.
+ *
+ * The trace is a payload inside the reasoning, not the whole of it: the text
+ * the model wrote around the fence is shown above the flowchart as Markdown,
+ * and every node body goes through the same Markdown body, so a formula a
+ * decision carries is typeset instead of printed as TeX source.
+ *
  * Non-REBAR reasoning keeps the official Markdown body untouched.
  */
-import { memo, useMemo } from 'react'
+import { memo, useCallback, useMemo, type ReactNode } from 'react'
 import type { InputActions } from '@deepseek-ai/dsh-client-ui-conversation/client'
 import type { PropsRenderFactories, PropsRuntime } from '@deepseek-ai/dsh-client-ui-slots/client'
-import { parseLoomTrace, parseTraceText, toneOf, type RebarTrace, type RebarTraceEvent, type RebarUiAffordance } from './trace.ts'
+import { parseLoomTrace, parseTraceText, readableReasoning, toneOf, type RebarTrace, type RebarTraceEvent, type RebarUiAffordance } from './trace.ts'
 import css from './RebarTrace.module.css'
 
 type ReasoningBodyProps = PropsRuntime<'conversation.chat.reasoning.body'>
   & PropsRenderFactories
 
+/** Renders one Markdown fragment through the Chat body the harness already ships. */
+type MarkdownRenderer = (text: string, running: boolean) => ReactNode
+
 export const RebarTraceBody = memo(function RebarTraceBody({
   rawText, text, running, renderFactorySlot, inputActions,
 }: ReasoningBodyProps) {
   const trace = useMemo(() => parseLoomTrace(rawText) ?? parseTraceText(rawText), [rawText])
+  const thinking = useMemo(() => readableReasoning(rawText), [rawText])
+  const renderMarkdown = useCallback<MarkdownRenderer>(
+    (value, live) => renderFactorySlot('conversation.chat.reasoning.content', { text: value, running: live }),
+    [renderFactorySlot],
+  )
   if (trace === undefined) {
     // Not REBAR reasoning: keep the official thinking Markdown body.
-    return renderFactorySlot('conversation.chat.reasoning.content', { text, running })
+    return renderMarkdown(text, running)
   }
-  return <RebarTraceFlow trace={trace} inputActions={inputActions} />
+  return (
+    <RebarTraceFlow
+      trace={trace} thinking={thinking} running={running}
+      renderMarkdown={renderMarkdown} inputActions={inputActions}
+    />
+  )
 })
 
-function RebarTraceFlow({ trace, inputActions }: {
+function RebarTraceFlow({ trace, thinking, running, renderMarkdown, inputActions }: {
   trace: RebarTrace
+  thinking: string
+  running: boolean
+  renderMarkdown: MarkdownRenderer
   inputActions: InputActions | undefined
 }) {
   const events = trace.events
   return (
     <div className={css.flow} data-rebar-trace>
+      {thinking === '' ? undefined : (
+        <div className={css.thinking} data-rebar-thinking>
+          {renderMarkdown(thinking, running)}
+        </div>
+      )}
       <div className={css.title}>Decision trace</div>
       <ol className={css.nodes}>
         {events.map((event, index) => (
-          <FlowNode key={index} event={event} last={index === events.length - 1} />
+          <FlowNode
+            key={index} event={event} last={index === events.length - 1}
+            renderMarkdown={renderMarkdown}
+          />
         ))}
       </ol>
       {trace.ui.length > 0 && <Affordances ui={trace.ui} inputActions={inputActions} />}
@@ -44,7 +74,11 @@ function RebarTraceFlow({ trace, inputActions }: {
   )
 }
 
-function FlowNode({ event, last }: { event: RebarTraceEvent; last: boolean }) {
+function FlowNode({ event, last, renderMarkdown }: {
+  event: RebarTraceEvent
+  last: boolean
+  renderMarkdown: MarkdownRenderer
+}) {
   const tone = toneOf(event)
   const step = String(event.step ?? '')
   const verdict = String(event.verdict ?? '')
@@ -68,7 +102,9 @@ function FlowNode({ event, last }: { event: RebarTraceEvent; last: boolean }) {
             <span key={index} className={css.chip}>{label === '' ? value : `${label}: ${value}`}</span>
           ))}
         </div>
-        {body === '' ? undefined : <div className={css.nodeBody}>{body}</div>}
+        {body === '' ? undefined : (
+          <div className={css.nodeBody}>{renderMarkdown(body, false)}</div>
+        )}
       </div>
     </li>
   )

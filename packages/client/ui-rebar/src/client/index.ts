@@ -9,8 +9,10 @@ import type { Context as ClientContext } from '@deepseek-ai/cordis'
 import type {} from '@deepseek-ai/dsh-client-ui-chat/client'
 import type {} from '@deepseek-ai/dsh-client-ui-conversation/client'
 import type {} from '@deepseek-ai/dsh-client-ui-renderer/client'
+import type {} from '@deepseek-ai/dsh-client-ui-tool/client'
 import { AutoWebChip } from './AutoWebChip.tsx'
 import { GateChip } from './GateChip.tsx'
+import { MATH_SERVER_PREFIX, MATH_TOOLS, MathToolView } from './MathToolView.tsx'
 import { RebarTools } from './RebarTools.tsx'
 import { RebarRecords } from './RebarRecords.tsx'
 import { RebarTraceBody } from './RebarTraceBody.tsx'
@@ -27,6 +29,15 @@ export function apply(ctx: ClientContext): void {
     name: 'conversation.chat.reasoning.body',
     priority: 50,
   } as never, RebarTraceBody as never)), 'ui-rebar: reasoning body override')
+  // The math model answers in LaTeX and Lean; its row typesets the result
+  // instead of printing it as source. Every other tool keeps the generic row.
+  for (const tool of MATH_TOOLS) {
+    ctx.effect(() => (ctx.slots as unknown as {
+      inject: (name: string, register: () => unknown) => () => void
+    }).inject('tool.call.toolview', () => ctx.slots.register({
+      name: 'tool.call.toolview', key: `${MATH_SERVER_PREFIX}${tool}`,
+    } as never, MathToolView as never)), `ui-rebar: ${tool} row`)
+  }
   for (const lang of ['diagram', 'mermaid']) {
     ctx.effect(() => (ctx.slots as unknown as {
       inject: (name: string, register: () => unknown) => () => void

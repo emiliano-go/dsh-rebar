@@ -35,6 +35,20 @@ export interface RebarTrace {
 }
 
 const FENCE = /```rebar-trace[^\n]*\n([\s\S]*?)\n```/
+const FENCE_BLOCK = /```rebar-trace[^\n]*\n[\s\S]*?\n```/g
+
+/**
+ * The model's own reasoning: the readable text around the trace fence.
+ *
+ * A trace turn writes its summary above the payload, and the flowchart used to
+ * replace the whole channel, so that text never reached the screen. It is
+ * Markdown the harness renders, which is what typesets the TeX a math turn
+ * writes while it works.
+ */
+export function readableReasoning(raw: string | undefined): string {
+  if (raw === undefined) return ''
+  return raw.replace(FENCE_BLOCK, '').trim()
+}
 
 /** Extract the REBAR trace payload from reasoning text; undefined when absent or unreadable. */
 export function parseLoomTrace(raw: string | undefined): RebarTrace | undefined {

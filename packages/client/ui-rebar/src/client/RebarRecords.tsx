@@ -196,14 +196,15 @@ export function RebarRecords({ inputActions: _inputActions }: RebarRecordsProps)
                   <section key={section.title} className={css.section}>
                     <p className={css.sectionTitle}>{section.title}</p>
                     {section.names.map((name) => {
-                      const t = data.tools[name]
-                      const rows = [...t.records].reverse().slice(0, 4)
-                      const subtotal = Object.values(t.money).reduce((a, b) => a + b, 0)
+                      const stat = data.tools[name]
+                      if (stat === undefined) return null
+                      const rows = [...stat.records].reverse().slice(0, 4)
+                      const subtotal = Object.values(stat.money).reduce((a, b) => a + b, 0)
                       return (
                         <article key={name} className={css.card}>
                           <div className={css.cardHead}>
                             <h3 className={css.cardName}>{name}</h3>
-                            <span className={css.count}>{t.count}</span>
+                            <span className={css.count}>{stat.count}</span>
                             {subtotal > 0 ? (
                               <span className={css.subtotal}>{money(subtotal)}</span>
                             ) : null}
@@ -218,7 +219,7 @@ export function RebarRecords({ inputActions: _inputActions }: RebarRecordsProps)
                                 <li key={i} className={css.row}>
                                   <span className={css.rowLabel}>{label(row)}</span>
                                   <span className={css.rowTags}>
-                                    {tags(row, t.fields).slice(0, 3).map(([k, v]) => (
+                                    {tags(row, stat.fields).slice(0, 3).map(([k, v]) => (
                                       <span key={k} className={css.tag}>
                                         <span className={css.tagKey}>{k}</span> {v}
                                       </span>
@@ -228,8 +229,8 @@ export function RebarRecords({ inputActions: _inputActions }: RebarRecordsProps)
                               ))}
                             </ul>
                           )}
-                          {t.count > rows.length ? (
-                            <p className={css.more}>+{t.count - rows.length} earlier</p>
+                          {stat.count > rows.length ? (
+                            <p className={css.more}>+{stat.count - rows.length} earlier</p>
                           ) : null}
                         </article>
                       )

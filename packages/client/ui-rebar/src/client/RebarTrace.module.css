@@ -101,7 +101,13 @@
 .nodeBody {
   opacity: 0.78;
   overflow-wrap: anywhere;
-  white-space: pre-wrap;
+}
+
+/* The model's own reasoning, kept above the structured trace it accompanies. */
+.thinking {
+  opacity: 0.85;
+  overflow-wrap: anywhere;
+  margin-bottom: 2px;
 }
 
 .summary {
